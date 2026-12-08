@@ -1,0 +1,28 @@
+from langchain_core.messages import HumanMessage, SystemMessage , ToolMessage
+from incident_agent.config import get_groq_model
+from incident_agent.tools import ALL_TOOLS
+
+model=get_groq_model()
+model_with_tools=model.bind_tools(ALL_TOOLS)
+
+tools_by_name={t.name: t for t in ALL_TOOLS}
+
+messages=[
+    SystemMessage(content="You are an SRE assistant that investigates production incidents."),
+    HumanMessage(content="Alert: the checkout service is failing. Why?"),
+]
+
+response=model_with_tools.invoke(messages)
+messages.append(response)
+
+for call in response.tool_calls:
+    tool=tools_by_name[call["name"]]
+    result=tool.invoke(call["args"])
+    messages.append(ToolMessage(content=result , tool_call_id=call["id"]))
+
+second=model_with_tools.invoke(messages)
+
+print("content : ",second.content)
+print("tool_calls : ",second.tool_calls)
+print(response.additional_kwargs)
+
