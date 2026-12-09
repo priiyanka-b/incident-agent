@@ -1,5 +1,7 @@
 # Incident Responder Agent
 
+[![tests](https://github.com/priiyanka-b/incident-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/priiyanka-b/incident-agent/actions/workflows/tests.yml)
+
 An LLM agent that investigates a failing service the way an on-call engineer would:
 it queries **real metrics, logs and the change history**, returns a **structured diagnosis
 with evidence**, proposes a fix, and **waits for a human to approve it** before touching anything.
