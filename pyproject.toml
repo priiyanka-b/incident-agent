@@ -6,6 +6,25 @@ build-backend = "setuptools.build_meta"
 name = "incident-agent"
 version = "0.1.0"
 requires-python = ">=3.10"
+dependencies = [
+    "langchain-core",
+    "langchain-groq",
+    "langchain-google-genai",
+    "langgraph",
+    "python-dotenv",
+    "requests",
+    "pydantic",
+    "fastapi",
+    "uvicorn",
+    "fastembed",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

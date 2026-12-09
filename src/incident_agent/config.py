@@ -12,7 +12,9 @@ GEMINI_MODEL = "gemini-2.5-flash"
 
 PROMETHEUS_URL = os.getenv("PROMETHEUS_URL", "http://localhost:9090")
 LOKI_URL = os.getenv("LOKI_URL", "http://localhost:3100")
-CHANGE_LEDGER = Path(__file__).resolve().parents[2] / "data" / "changes.jsonl"
+_DATA = Path(__file__).resolve().parents[2] / "data"
+CHANGE_LEDGER = _DATA / "changes.jsonl"
+MEMORY_FILE = Path(os.getenv("INCIDENT_MEMORY_FILE", _DATA / "incident_memory.json"))
 
 
 def get_groq_model(temperature: float = 0) -> ChatGroq:

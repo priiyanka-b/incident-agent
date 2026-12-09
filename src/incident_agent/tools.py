@@ -9,6 +9,7 @@ from langchain_core.tools import tool
 
 from incident_agent.config import LOKI_URL, PROMETHEUS_URL
 from incident_agent.ledger import read_changes
+from incident_agent.memory import find_similar
 
 SERVICE_NAME = re.compile(r"^[a-z0-9_-]+$")
 LOG_LEVELS = {"ERROR", "WARNING", "INFO"}
@@ -176,4 +177,28 @@ def get_recent_changes(service: str, limit: int = 5) -> str:
     return f"{service} recent changes, newest first: " + "; ".join(parts)
 
 
-ALL_TOOLS = [get_error_rate, search_logs, get_recent_changes]
+@tool
+def search_past_incidents(query: str) -> str:
+    """Search the memory of past resolved incidents for similar situations.
+    query: a short description of the symptoms, e.g. 'checkout 5xx errors after a deploy'.
+    Past incidents are hints about what happened before, not evidence about this incident:
+    always confirm with the other tools."""
+    if not query.strip() or len(query) > 300:
+        return "query must be a short, non-empty description of the symptoms"
+    try:
+        matches = find_similar(query, k=2)
+    except Exception as exc:
+        return f"incident memory is unavailable: {exc}"
+    if not matches:
+        return "no past incidents stored yet"
+    lines = ["Similar past incidents (most similar first):"]
+    for doc, score in matches:
+        meta = doc.metadata
+        lines.append(
+            f"- (similarity {score:.2f}, {meta.get('saved_at', 'unknown date')}) "
+            f"{doc.page_content} | fix applied: {meta.get('action', 'unknown')}"
+        )
+    return "\n".join(lines)
+
+
+ALL_TOOLS = [get_error_rate, search_logs, get_recent_changes, search_past_incidents]

@@ -31,3 +31,15 @@ class ToolRecord(BaseModel):
 class AgentResult(BaseModel):
     diagnosis: Diagnosis
     tool_records: list[ToolRecord]
+
+
+class Mitigation(BaseModel):
+    action: Literal["rollback_deploy", "revert_config", "escalate"] = Field(
+        description=(
+            "rollback_deploy: roll the service back to the last known good version. "
+            "revert_config: undo the most recent configuration change. "
+            "escalate: take no automated action and hand the diagnosis to a human "
+            "(use this when the cause is outside our control, or unknown)."
+        )
+    )
+    rationale: str = Field(description="One or two sentences: why this action fits the diagnosis")

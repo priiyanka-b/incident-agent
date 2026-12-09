@@ -1,0 +1,13 @@
+groups:
+  - name: checkout
+    rules:
+      - alert: CheckoutHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{service="checkout",status=~"5.."}[1m]))
+            / sum(rate(http_requests_total{service="checkout"}[1m])) > 0.05
+        for: 30s
+        labels:
+          service: checkout
+          severity: page
+        annotations:
+          summary: "checkout is returning more than 5% HTTP 5xx"
